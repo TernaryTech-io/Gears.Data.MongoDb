@@ -1,6 +1,6 @@
 # Gears.Data.MongoDb
 
-MongoDB provider for Gears.Data, built on Entity Framework Core (`MongoDB.EntityFrameworkCore`).
+MongoDB provider for Gears.Framework, built on Entity Framework Core (`MongoDB.EntityFrameworkCore`).
 
 ## Usage
 
@@ -9,7 +9,7 @@ Derive a data source and a provider for your record interface:
 ```csharp
 public class CustomerDb : MongoDbDataSource<CustomerDb, ICustomerRecord>
 {
-    public CustomerDb(DatabaseSettings settings, DbContextOptions options, ILogger<CustomerDb> logger)
+    public CustomerDb(DatabaseSettings settings, DbContextOptions options, ILogger logger)
         : base(settings, options, logger) { }
 }
 
@@ -30,9 +30,9 @@ services.UseMongoDbDataSource<ICustomerRecord>(s => s
 services.UseMongoDbDataSource<ICustomerRecord>(configuration, "Customers");
 ```
 
-`UseMongoDB` is applied for you with the connection string and `DatabaseName` (or the database named in the connection string). Pass a final `options => ...` argument for other `DbContextOptionsBuilder` configuration. See the Gears.Data.Core README for every setting.
+`UseMongoDB` is applied for you with the connection string and `DatabaseName` (or the database named in the connection string). Pass a final `options => ...` argument for other `DbContextOptionsBuilder` configuration. See the [Gears.Framework data guide](https://github.com/TernaryTech-io/Gears.Framework/blob/main/docs/gears-data.md) for every setting.
 
-`ICustomerRecord` is your record interface (extending `IRecord`). Concrete record types implementing it are discovered and mapped automatically from the `Db*` attributes in Gears.Data.Core when `AutoConfigure` is on.
+`ICustomerRecord` is your record interface (extending `IRecord`). Concrete record types implementing it are discovered and mapped automatically from the `Db*` attributes in Gears.Framework when `AutoConfigure` is on.
 
 ## Mapping
 
@@ -49,9 +49,9 @@ EF's automatic transactions are disabled, since MongoDB transactions require a r
 
 Navigations between records (`[DbHasOne]`/`[DbHasMany]`) aren't stored, because the provider has no joins; owned types are embedded in their owner. The `[DbVersion]` property is a concurrency token the data source increments on every save (MongoDB doesn't generate row versions), so saving a record changed elsewhere since it was read fails. Use a replica set: EF's MongoDB provider saves in transactions.
 
-## Part of Gears.Data
+## Part of Gears.Framework
 
-This library is one piece of [Gears.Data](https://github.com/TernaryTech-io/Gears.Data), a framework that simplifies working with data from multiple sources (files, databases and APIs) behind one CRUD-style API (`Fetch`, `Insert`, `Update`, `Upsert`, `Delete`, `AsQueryable`) with attribute-driven auto-configuration.
+This library is one piece of [Gears.Framework](https://github.com/TernaryTech-io/Gears.Framework), a framework that simplifies working with data from multiple sources (files, databases and APIs) behind one CRUD-style API (`Fetch`, `Insert`, `Update`, `Upsert`, `Delete`, `AsQueryable`) with attribute-driven auto-configuration.
 
 ## Existing collections
 
@@ -66,8 +66,8 @@ A collection another application owns is read and written through `ExternalRecor
 - Fields the model doesn't map are kept on update. A changed embedded document is written whole,
   so its unmapped fields aren't.
 
-Targets `net9.0` and `net10.0`. Early and actively evolving; APIs may change.
+Targets `net10.0`. Early and actively evolving; APIs may change.
 
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](https://github.com/TernaryTech-io/Gears.Data.MongoDb/blob/main/LICENSE).
