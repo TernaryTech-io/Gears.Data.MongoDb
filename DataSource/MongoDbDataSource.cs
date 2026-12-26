@@ -33,7 +33,8 @@ public abstract class MongoDbDataSource<TData, TRecord> : EFCoreDataSource<TData
 
     /// <summary>
     /// Maps <c>Id</c> to MongoDB's <c>_id</c> element, stored as an <c>ObjectId</c> and generated
-    /// by <see cref="KeyValueGenerator"/>.
+    /// by <see cref="KeyValueGenerator"/>. An <c>ObjectId</c> sorts by its bytes, as a
+    /// <see cref="Key"/> does, so queries may sort by and compare it on the server.
     /// </summary>
     /// <inheritdoc/>
     protected override EntityTypeBuilder ConfigureKey(EntityTypeBuilder builder)
@@ -44,6 +45,7 @@ public abstract class MongoDbDataSource<TData, TRecord> : EFCoreDataSource<TData
             .Property("Id")
             .HasElementName("_id")
             .HasConversion(new KeyObjectIdConverter())
+            .HasOrderPreservingStorage()
             .HasValueGenerator<KeyValueGenerator>();
         return builder;
     }
@@ -149,9 +151,9 @@ public abstract class MongoDbDataSource<TData, TRecord> : EFCoreDataSource<TData
                 builder.HasElementName(elementName);
         }
         if (property.PropertyType == typeof(Key))
-            builder.HasConversion(new KeyObjectIdConverter());
+            builder.HasConversion(new KeyObjectIdConverter()).HasOrderPreservingStorage();
         if (property.GetCustomAttribute<DbColumnAttribute>()?.IsObjectId == true && property.PropertyType == typeof(string))
-            builder.HasBsonRepresentation(BsonType.ObjectId);
+            builder.HasBsonRepresentation(BsonType.ObjectId).HasOrderPreservingStorage();
         // MongoDB doesn't generate row versions, so the [DbVersion] property is a concurrency
         // token the data source increments itself (see UpdateTimestamps).
         if (property.VersionAttribute() != null)
@@ -223,7 +225,7 @@ public abstract class MongoDbDataSource<TData, TRecord> : EFCoreDataSource<TData
             if (column.Name is { } name)
                 builder.HasElementName(name);
             if (column.IsObjectId && property.PropertyType == typeof(string))
-                builder.HasBsonRepresentation(BsonType.ObjectId);
+                builder.HasBsonRepresentation(BsonType.ObjectId).HasOrderPreservingStorage();
         }
     }
 
